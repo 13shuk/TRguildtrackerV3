@@ -1,0 +1,1845 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark" data-theme="default">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>【倚木春筵】每月獎勵記錄系統</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#151e2e',
+                            900: '#0f172a',
+                            950: '#080c14',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root, [data-theme="default"] {
+            --bg: #080c14;
+            --card: rgba(15, 23, 42, 0.85);
+            --card-solid: #0f172a;
+            --border: rgba(51, 65, 85, 0.6);
+            --text: #e2e8f0;
+            --muted: #94a3b8;
+            --accent: #f59e0b;
+            --accent-soft: rgba(245, 158, 11, 0.2);
+            --scroll-track: #0f172a;
+            --scroll-thumb: #334155;
+        }
+        [data-theme="mono"] {
+            --bg: #000000;
+            --card: rgba(17, 17, 17, 0.95);
+            --card-solid: #111111;
+            --border: rgba(255, 255, 255, 0.25);
+            --text: #ffffff;
+            --muted: #a3a3a3;
+            --accent: #ffffff;
+            --accent-soft: rgba(255, 255, 255, 0.12);
+            --scroll-track: #0a0a0a;
+            --scroll-thumb: #404040;
+        }
+        [data-theme="sakura"] {
+            --bg: #1a0a12;
+            --card: rgba(40, 15, 28, 0.9);
+            --card-solid: #28101c;
+            --border: rgba(244, 63, 94, 0.35);
+            --text: #ffe4e6;
+            --muted: #fda4af;
+            --accent: #f43f5e;
+            --accent-soft: rgba(244, 63, 94, 0.2);
+            --scroll-track: #1a0a12;
+            --scroll-thumb: #9f1239;
+        }
+        [data-theme="cyber"] {
+            --bg: #0c0618;
+            --card: rgba(24, 12, 40, 0.9);
+            --card-solid: #180c28;
+            --border: rgba(168, 85, 247, 0.4);
+            --text: #f3e8ff;
+            --muted: #c4b5fd;
+            --accent: #a855f7;
+            --accent-soft: rgba(168, 85, 247, 0.2);
+            --scroll-track: #0c0618;
+            --scroll-thumb: #6b21a8;
+        }
+        [data-theme="forest"] {
+            --bg: #061410;
+            --card: rgba(12, 28, 22, 0.9);
+            --card-solid: #0c1c16;
+            --border: rgba(16, 185, 129, 0.35);
+            --text: #d1fae5;
+            --muted: #6ee7b7;
+            --accent: #10b981;
+            --accent-soft: rgba(16, 185, 129, 0.2);
+            --scroll-track: #061410;
+            --scroll-thumb: #065f46;
+        }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+        }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: var(--scroll-track); }
+        ::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { opacity: 0.9; }
+        .glass-card {
+            background: var(--card);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+        }
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-16 selection:bg-amber-500/30 selection:text-amber-200">
+
+    <!-- 頂部導覽列 -->
+    <header class="sticky top-0 z-40 glass-card border-b border-slate-800 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/20 text-white font-bold text-lg">
+                    🌸
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-white tracking-wide flex items-center gap-2">
+                        【倚木春筵】每月獎勵記錄系統
+                        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                            <i class="fa-solid fa-cloud-check mr-1"></i>自動儲存
+                        </span>
+                    </h1>
+                    <p class="text-xs text-slate-400">團任每滿 40 次 +150點 ｜ 團戰每滿 5 次 +150點 ｜ 每月結算 + 永久總累積</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- 月份選擇 -->
+                <div class="flex items-center gap-2 bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-1.5">
+                    <i class="fa-regular fa-calendar text-amber-400 text-sm"></i>
+                    <select id="monthSelect" onchange="switchMonth(this.value)" class="bg-transparent text-sm text-white focus:outline-none cursor-pointer">
+                        <!-- 動態生成 -->
+                    </select>
+                    <button onclick="createNewMonth()" class="text-xs text-amber-400 hover:text-amber-300 font-medium ml-1" title="新增下一個月">
+                        <i class="fa-solid fa-plus"></i>
+                    </button>
+                </div>
+
+                <button onclick="openDiscordModal('payout')" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium transition shadow-md shadow-indigo-600/20 flex items-center gap-1.5">
+                    <i class="fa-brands fa-discord"></i> 生成派獎清單
+                </button>
+                <button onclick="openPayoutHistoryModal()" class="px-3.5 py-2 rounded-xl bg-amber-700 hover:bg-amber-600 text-white text-sm font-medium transition shadow-md shadow-amber-700/20 flex items-center gap-1.5">
+                    <i class="fa-solid fa-book"></i> 所有派獎記錄
+                </button>
+                <button onclick="openDiscordModal('progress')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium transition shadow-md shadow-emerald-600/20 flex items-center gap-1.5">
+                    <i class="fa-solid fa-list-check"></i> 生成進度名單
+                </button>
+                <select id="themeSelect" onchange="setTheme(this.value)" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 text-sm font-medium focus:outline-none cursor-pointer" title="介面主題">
+                    <option value="default">深藍暗黑</option>
+                    <option value="mono">極簡黑白</option>
+                    <option value="sakura">甜美紅粉</option>
+                    <option value="cyber">賽博紫黑</option>
+                    <option value="forest">森系墨綠</option>
+                </select>
+                <button onclick="exportJSON()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-sm font-medium transition flex items-center gap-1.5" title="自動上傳備份到 Discord">
+                    <i class="fa-solid fa-cloud-arrow-up"></i> <span class="hidden md:inline">上傳備份</span>
+                </button>
+                <label class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-sm font-medium transition flex items-center gap-1.5 cursor-pointer" title="匯入 JSON 備份">
+                    <i class="fa-solid fa-upload"></i> <span class="hidden md:inline">還原備份</span>
+                    <input type="file" id="importJsonInput" accept=".json" class="hidden" onchange="importJSON(event)">
+                </label>
+                <button onclick="exportCSV()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-sm font-medium transition flex items-center gap-1.5" title="匯出 Excel CSV">
+                    <i class="fa-solid fa-file-csv"></i> <span class="hidden md:inline">CSV</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+
+        <!-- 1. 即時結算數據面板 -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="glass-card rounded-2xl p-4 relative overflow-hidden">
+                <div class="text-xs font-medium text-slate-400 uppercase tracking-wider">現役成員總數</div>
+                <div class="mt-2 flex items-baseline gap-2">
+                    <span id="statTotalMembers" class="text-2xl font-bold text-white">34</span>
+                    <span class="text-xs text-slate-400">/ 39 席位</span>
+                </div>
+                <div class="mt-1 text-xs text-slate-500">含 5 個新成員預留空位</div>
+            </div>
+
+            <div class="glass-card rounded-2xl p-4 bg-gradient-to-br from-slate-900 to-amber-950/20 border-amber-500/30">
+                <div class="text-xs font-medium text-amber-300/80 uppercase tracking-wider">本月全團應發總點數</div>
+                <div class="mt-2 flex items-baseline gap-1.5">
+                    <span id="statGrandTotal" class="text-3xl font-extrabold text-amber-400">0</span>
+                    <span class="text-xs text-amber-200/70">點</span>
+                </div>
+                <div class="mt-1 text-xs text-slate-400">團任 + 團戰累積獎</div>
+            </div>
+
+            <div class="glass-card rounded-2xl p-4">
+                <div class="text-xs font-medium text-slate-400 uppercase tracking-wider">本月團任總支出</div>
+                <div class="mt-2 flex items-baseline gap-1.5">
+                    <span id="statQuestTotal" class="text-2xl font-bold text-emerald-400">0</span>
+                    <span class="text-xs text-slate-400">點</span>
+                </div>
+                <div class="mt-1 text-xs text-slate-500">每滿 40 次 = 150 點</div>
+            </div>
+
+            <div class="glass-card rounded-2xl p-4">
+                <div class="text-xs font-medium text-slate-400 uppercase tracking-wider">本月團戰總支出</div>
+                <div class="mt-2 flex items-baseline gap-1.5">
+                    <span id="statWarTotal" class="text-2xl font-bold text-sky-400">0</span>
+                    <span class="text-xs text-slate-400">點</span>
+                </div>
+                <div class="mt-1 text-xs text-slate-500">每滿 5 次 = 150 點</div>
+            </div>
+        </section>
+
+        <!-- 2. 智能快速登記區 -->
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 glass-card rounded-2xl p-5 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                    <div>
+                        <h2 class="text-base font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i>
+                            每日活動快速登記（圖片 OCR / 名單貼上自動辨識）
+                        </h2>
+                        <p class="text-xs text-slate-400 mt-0.5">可一次上傳多張截圖（支援 <kbd class="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-700 text-slate-300">Ctrl+V</kbd> 貼上），重複名字只會算 1 次。亦可直接貼文字名單。</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs transition shadow-md shadow-amber-500/20 flex items-center gap-1.5">
+                            <i class="fa-solid fa-images"></i> 上傳多張截圖 OCR
+                            <input type="file" id="ocrImageInput" accept="image/*" multiple class="hidden" onchange="handleImageUpload(event)">
+                        </label>
+                    </div>
+                </div>
+
+                <div id="ocrStatusBox" class="hidden rounded-xl bg-slate-900/90 border border-slate-700 p-3.5">
+                    <div class="flex items-center justify-between mb-2">
+                        <span id="ocrStatusText" class="text-xs font-medium text-amber-400 flex items-center gap-2">
+                            <i class="fa-solid fa-spinner fa-spin"></i> 正在載入 OCR 繁中/英文引擎並辨識圖片...
+                        </span>
+                        <span id="ocrProgressPct" class="text-xs font-mono text-slate-400">0%</span>
+                    </div>
+                    <div class="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+                        <div id="ocrProgressBar" class="bg-amber-500 h-1.5 rounded-full transition-all duration-200" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <label class="text-xs font-medium text-slate-300">辨識文字 / 貼上名單（每行或空格分隔）</label>
+                            <button onclick="clearQuickInput()" class="text-xs text-slate-400 hover:text-rose-400 transition">清空</button>
+                        </div>
+                        <textarea id="quickNameInput" rows="5" oninput="runFuzzyMatch()" placeholder="在此貼上 Discord 名單、遊戲結算名單，或直接按 Ctrl+V 貼上遊戲截圖...&#10;例如：&#10;Th1rTe3n叔&#10;晚安好夢&#10;佐薯" class="w-full rounded-xl bg-slate-950/90 border border-slate-700 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 text-sm text-slate-200 p-3 placeholder-slate-600 transition"></textarea>
+                        
+                        <div class="flex items-center gap-2 pt-1">
+                            <input type="date" id="batchRecordDate" class="rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-200 px-3 py-2 focus:border-amber-500 focus:outline-none">
+                            <button onclick="applyBatchAction('quest', 1)" class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition shadow-md shadow-emerald-600/20 flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-plus"></i> 確認「團任 +1」
+                            </button>
+                            <button onclick="applyBatchAction('war', 1)" class="flex-1 py-2 px-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold text-xs transition shadow-md shadow-sky-600/20 flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-swords"></i> 確認「團戰 +1」
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-3 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between border-b border-slate-800/80 pb-2 mb-2">
+                                <span class="text-xs font-semibold text-slate-300">
+                                    智能匹配結果 (<span id="matchedCount" class="text-emerald-400">0</span> 人已選)
+                                </span>
+                                <span class="text-[11px] text-slate-500">可點擊取消/補選</span>
+                            </div>
+                            <div id="matchedTagsContainer" class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto p-0.5">
+                                <span class="text-xs text-slate-600 italic py-6 w-full text-center">等待輸入文字或上傳圖片進行自動比對...</span>
+                            </div>
+                        </div>
+                        <div class="pt-2 mt-2 border-t border-slate-800/80 text-[11px] text-slate-400">
+                            支援容錯比對（自動修正 0/o、1/l OCR 誤差）
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右側：每日操作日誌 -->
+            <div class="glass-card rounded-2xl p-5 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-3">
+                        <div class="flex items-center gap-1">
+                            <button onclick="switchLogTab('ops')" id="logTabOps" class="px-2.5 py-1 rounded-lg text-xs font-medium transition bg-sky-600/30 text-sky-300 border border-sky-500/40">
+                                <i class="fa-solid fa-clock-rotate-left mr-1"></i>操作日誌
+                            </button>
+                            <button onclick="switchLogTab('payout')" id="logTabPayout" class="px-2.5 py-1 rounded-lg text-xs font-medium transition bg-slate-800 text-slate-400 border border-slate-700">
+                                <i class="fa-solid fa-coins mr-1"></i>派獎紀錄
+                            </button>
+                        </div>
+                        <button onclick="undoLastAction()" id="undoBtn" disabled class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-rose-600/80 disabled:opacity-40 disabled:hover:bg-slate-800 text-xs text-slate-200 transition flex items-center gap-1">
+                            <i class="fa-solid fa-rotate-left"></i> 撤銷上一步
+                        </button>
+                    </div>
+                    <div id="historyLogList" class="space-y-2.5 max-h-56 overflow-y-auto pr-1">
+                        <!-- 動態生成日誌 -->
+                    </div>
+                </div>
+                <div class="pt-3 mt-3 border-t border-slate-800 text-[11px] text-slate-500 flex justify-between items-center">
+                    <span>操作日誌完整保留（無上限）</span>
+                    <button onclick="clearHistoryLogs()" class="hover:text-slate-300 transition">清除日誌</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. 成員獎勵總表 -->
+        <section class="glass-card rounded-2xl overflow-hidden shadow-xl">
+            <div class="p-4 sm:p-5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-4 bg-slate-900/50">
+                <div class="flex flex-wrap items-center gap-3">
+                    <div class="relative">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
+                        <input type="text" id="searchInput" oninput="renderTable()" placeholder="搜尋團員暱稱..." class="pl-9 pr-4 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-200 placeholder-slate-500 focus:border-amber-500 focus:outline-none w-48 sm:w-60">
+                    </div>
+
+                    <select id="rankFilter" onchange="renderTable()" class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-200 focus:border-amber-500 focus:outline-none">
+                        <option value="ALL">所有階級 (全部顯示)</option>
+                        <option value="專業背鍋俠">專業背鍋俠</option>
+                        <option value="兼職打雜仔">兼職打雜仔</option>
+                        <option value="元老級潛水員">元老級潛水員</option>
+                        <option value="主力打工仔">主力打工仔</option>
+                        <option value="佛系摸魚員">佛系摸魚員</option>
+                        <option value="剛入坑萌新">剛入坑萌新</option>
+                        <option value="實習公會員">實習公會員</option>
+                        <option value="新成員預留">新成員預留空位</option>
+                    </select>
+
+                    <select id="sortOrder" onchange="renderTable()" class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-200 focus:border-amber-500 focus:outline-none">
+                        <option value="DEFAULT">預設名單順序</option>
+                        <option value="POINTS_DESC">總獲得點數 (高 → 低)</option>
+                        <option value="QUEST_DESC">團任次數 (高 → 低)</option>
+                        <option value="WAR_DESC">團戰次數 (高 → 低)</option>
+                    </select>
+                </div>
+
+                <div class="flex items-center gap-3 text-xs">
+                    <button onclick="confirmResetCurrentMonth()" class="px-3 py-1.5 rounded-lg bg-rose-950/50 hover:bg-rose-900/70 text-rose-300 border border-rose-800/50 transition">
+                        <i class="fa-solid fa-triangle-exclamation mr-1"></i> 重置本月為 0
+                    </button>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-950/80 text-slate-400 text-xs uppercase tracking-wider border-b border-slate-800">
+                            <th class="py-3.5 px-4 w-12 text-center">#</th>
+                            <th class="py-3.5 px-4 min-w-[180px]">成員暱稱 (點擊可修改)</th>
+                            <th class="py-3.5 px-4 min-w-[140px]">公會階級</th>
+                            <th class="py-3.5 px-4 text-center min-w-[170px]">
+                                <div>本月團任次數</div>
+                                <div class="text-[10px] text-emerald-400 font-normal normal-case">每滿 40 次 = 150 點</div>
+                            </th>
+                            <th class="py-3.5 px-4 text-center min-w-[170px]">
+                                <div>本月團戰次數</div>
+                                <div class="text-[10px] text-sky-400 font-normal normal-case">每滿 5 次 = 150 點</div>
+                            </th>
+                            <th class="py-3.5 px-4 text-center min-w-[120px]">
+                                <div>永久總累積</div>
+                                <div class="text-[10px] text-slate-500 font-normal normal-case">團任 / 團戰</div>
+                            </th>
+                            <th class="py-3.5 px-4 text-right min-w-[140px]">本月應得點數</th>
+                        </tr>
+                    </thead>
+                    <tbody id="memberTableBody" class="divide-y divide-slate-800/70 text-sm">
+                        <!-- 動態生成 -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Discord 派獎清單 Modal -->
+    <div id="discordModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-card rounded-2xl max-w-2xl w-full p-6 border border-slate-700 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 id="discordModalTitle" class="text-lg font-bold text-white flex items-center gap-2">
+                    <i class="fa-brands fa-discord text-indigo-400"></i>
+                    【倚木春筵】月尾派獎結算清單
+                </h3>
+                <button onclick="closeDiscordModal()" class="text-slate-400 hover:text-white text-lg">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-400">以下已自動計算本月有獲得點數的團員明細。可複製文字，或直接用機械人發送到固定頻道：</p>
+
+            <textarea id="discordOutputText" rows="11" readonly class="w-full rounded-xl bg-slate-950 border border-slate-700 p-4 text-xs sm:text-sm font-mono text-slate-200 focus:outline-none"></textarea>
+            <div class="flex flex-wrap justify-end gap-3 pt-2">
+                <button onclick="closeDiscordModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium transition">關閉</button>
+                <button onclick="copyDiscordText()" class="px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-sm font-medium transition flex items-center gap-2">
+                    <i class="fa-regular fa-copy"></i> 複製文字
+                </button>
+                <button onclick="sendToDiscordWebhook()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition flex items-center gap-2">
+                    <i class="fa-solid fa-robot"></i> 機械人發送
+                </button>
+                <button id="batchPayoutBtn" onclick="doBatchPayout()" class="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-sm font-semibold transition flex items-center gap-2 shadow-lg shadow-amber-600/30">
+                    <i class="fa-solid fa-coins"></i> 確認派獎並自動扣數
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 所有派獎記錄 Modal -->
+    <div id="payoutHistoryModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-card rounded-2xl max-w-3xl w-full p-6 border border-slate-700 shadow-2xl space-y-4 max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-book text-amber-400"></i>
+                    所有派獎記錄
+                </h3>
+                <button onclick="closePayoutHistoryModal()" class="text-slate-400 hover:text-white text-lg">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 text-sm">
+                <div class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700">
+                    總筆數：<span id="histCount" class="font-bold text-amber-400">0</span>
+                </div>
+                <div class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700">
+                    累計派發：<span id="histTotalPts" class="font-bold text-amber-400">0</span> 點
+                </div>
+                <div class="flex-1"></div>
+                <select id="histMemberFilter" onchange="renderPayoutHistory()" class="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-sm text-slate-200">
+                    <option value="ALL">全部成員</option>
+                </select>
+                <input type="text" id="histSearch" oninput="renderPayoutHistory()" placeholder="搜尋暱稱..." class="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-sm text-slate-200 w-36">
+                <button onclick="exportPayoutHistoryCSV()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs border border-slate-700">
+                    <i class="fa-solid fa-file-csv"></i> 匯出 CSV
+                </button>
+            </div>
+            <div id="payoutHistoryList" class="flex-1 overflow-y-auto space-y-2 min-h-[200px] max-h-[55vh] pr-1">
+            </div>
+        </div>
+    </div>
+
+    <!-- 重置確認 Modal -->
+    <div id="resetConfirmModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-card rounded-2xl max-w-md w-full p-6 border border-rose-500/40 shadow-2xl space-y-4">
+            <div class="flex items-center gap-3 text-rose-400">
+                <div class="w-10 h-10 rounded-full bg-rose-500/20 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <h3 class="text-lg font-bold text-white">確定要重置本月數據？</h3>
+            </div>
+            <p class="text-sm text-slate-300 leading-relaxed">
+                此操作會把<strong>目前月份</strong>所有成員的團任與團戰次數全部歸零。<br><strong class="text-emerald-400">永久總累積不會被清除</strong>。成員名單不會被刪除。建議先上傳備份。
+            </p>
+            <div class="flex justify-end gap-3 pt-2">
+                <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium transition">取消</button>
+                <button onclick="executeResetCurrentMonth()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold transition">確定重置</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        // =========================================================================
+        // 1. 初始成員名單（完整保留）
+        // =========================================================================
+        const INITIAL_MEMBERS = [
+            { id: 'm1', name: 'Th1rTe3n叔', rank: '專業背鍋俠', joinDate: '26.08.04', isPlaceholder: false },
+            { id: 'm2', name: '晚安好夢', rank: '兼職打雜仔', joinDate: '26.08.04', isPlaceholder: false },
+            { id: 'm3', name: '芝士BBBBBBBB', rank: '兼職打雜仔', joinDate: '26.08.04', isPlaceholder: false },
+            { id: 'm4', name: '咚咚0', rank: '兼職打雜仔', joinDate: '26.08.04', isPlaceholder: false },
+            { id: 'm5', name: '谷德昭勁', rank: '兼職打雜仔', joinDate: '26.08.04', isPlaceholder: false },
+            { id: 'm6', name: 'MkkOuO', rank: '兼職打雜仔', joinDate: '26.08.11', isPlaceholder: false },
+            { id: 'm7', name: '諾米糰子oo', rank: '元老級潛水員', joinDate: '26.08.18', isPlaceholder: false },
+            { id: 'm8', name: '紫薯牽羊走', rank: '元老級潛水員', joinDate: '26.08.11', isPlaceholder: false },
+            { id: 'm9', name: '笨乂小豪', rank: '元老級潛水員', joinDate: '26.08.11', isPlaceholder: false },
+            { id: 'm10', name: '有落丫唔該', rank: '元老級潛水員', joinDate: '-', isPlaceholder: false },
+            { id: 'm11', name: '冰星雪晴', rank: '元老級潛水員', joinDate: '-', isPlaceholder: false },
+            { id: 'm12', name: '打丁王子', rank: '元老級潛水員', joinDate: '-', isPlaceholder: false },
+            { id: 'm13', name: '天霓', rank: '元老級潛水員', joinDate: '-', isPlaceholder: false },
+            { id: 'm14', name: '小雪0227', rank: '元老級潛水員', joinDate: '-', isPlaceholder: false },
+            { id: 'm15', name: 'ivanegg', rank: '元老級潛水員', joinDate: '-', isPlaceholder: false },
+            { id: 'm16', name: 'hsdgkuh', rank: '元老級潛水員', joinDate: '-', isPlaceholder: false },
+            { id: 'm17', name: '825649136', rank: '元老級潛水員', joinDate: '-', isPlaceholder: false },
+            { id: 'm18', name: '來自猩猩的妳', rank: '主力打工仔', joinDate: '-', isPlaceholder: false },
+            { id: 'm19', name: '佐薯', rank: '主力打工仔', joinDate: '-', isPlaceholder: false },
+            { id: 'm20', name: 'v涵v', rank: '主力打工仔', joinDate: '-', isPlaceholder: false },
+            { id: 'm21', name: 's20571sammyy', rank: '主力打工仔', joinDate: '-', isPlaceholder: false },
+            { id: 'm22', name: 'qwerrtioodfg', rank: '主力打工仔', joinDate: '-', isPlaceholder: false },
+            { id: 'm23', name: 'pd43c01d', rank: '主力打工仔', joinDate: '-', isPlaceholder: false },
+            { id: 'm24', name: 'lisaleung', rank: '主力打工仔', joinDate: '-', isPlaceholder: false },
+            { id: 'm25', name: 'clicle', rank: '主力打工仔', joinDate: '-', isPlaceholder: false },
+            { id: 'm26', name: 'channgokfung', rank: '主力打工仔', joinDate: '-', isPlaceholder: false },
+            { id: 'm27', name: '0o發緊夢o0', rank: '主力打工仔', joinDate: '-', isPlaceholder: false },
+            { id: 'm28', name: '雪雨曦嵐', rank: '佛系摸魚員', joinDate: '-', isPlaceholder: false },
+            { id: 'm29', name: '內輪SASUKE', rank: '佛系摸魚員', joinDate: '-', isPlaceholder: false },
+            { id: 'm30', name: '八婆炸蝦尾', rank: '佛系摸魚員', joinDate: '-', isPlaceholder: false },
+            { id: 'm31', name: 'kiannnnnn', rank: '佛系摸魚員', joinDate: '-', isPlaceholder: false },
+            { id: 'm32', name: 'HyroxKing', rank: '佛系摸魚員', joinDate: '-', isPlaceholder: false },
+            { id: 'm33', name: '無敵的朗哥', rank: '剛入坑萌新', joinDate: '-', isPlaceholder: false },
+            { id: 'm34', name: 'KitSiuMeow', rank: '實習公會員', joinDate: '-', isPlaceholder: false },
+            // 5 個預留空位
+            { id: 'slot1', name: '新成員預留 1', rank: '新成員預留', joinDate: '預留空位', isPlaceholder: true },
+            { id: 'slot2', name: '新成員預留 2', rank: '新成員預留', joinDate: '預留空位', isPlaceholder: true },
+            { id: 'slot3', name: '新成員預留 3', rank: '新成員預留', joinDate: '預留空位', isPlaceholder: true },
+            { id: 'slot4', name: '新成員預留 4', rank: '新成員預留', joinDate: '預留空位', isPlaceholder: true },
+            { id: 'slot5', name: '新成員預留 5', rank: '新成員預留', joinDate: '預留空位', isPlaceholder: true }
+        ];
+
+        const RANK_OPTIONS = [
+            '專業背鍋俠', '兼職打雜仔', '元老級潛水員', '主力打工仔',
+            '佛系摸魚員', '剛入坑萌新', '實習公會員', '新成員預留'
+        ];
+
+        const STORAGE_KEY = 'yimu_guild_monthly_v1';
+        const LOG_STORAGE_KEY = 'yimu_guild_monthly_logs_v1';
+
+        // 資料結構
+        // members: 基本資料（不變）
+        // monthData: { "2026-12": { "m1": {quest:20, war:0}, ... }, "2027-01": {...} }
+        // lifetime: { "m1": {quest:20, war:0}, ... }  // 永久總累積，清算唔會清零
+        // currentMonth: "2026-12"
+        // firstMonth: "2026-12"  // 用來判斷是否套用初始底數 20
+
+        let members = [];
+        let monthData = {};
+        let lifetime = {};
+        let payoutStats = {};   // { id: { questTurns, warTurns, lastPayoutAt } }
+        let payoutLogs = [];    // 派獎紀錄（側欄，最多 50）
+        let payoutHistory = []; // 完整歷史（無上限）
+        let currentMonth = '';
+        let firstMonth = '';
+        let historyLogs = [];
+        let undoStack = [];
+        let selectedMatchedIds = new Set();
+        let logTab = 'ops';     // 'ops' | 'payout' 
+
+        // =========================================================================
+        // 2. 初始化
+        // =========================================================================
+        window.onload = function () {
+            loadFromStorage();
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('batchRecordDate').value = today;
+            document.addEventListener('paste', handlePasteImage);
+            // 主題
+            const savedTheme = localStorage.getItem('yimu_theme') || 'default';
+            setTheme(savedTheme, true);
+            renderAll();
+        };
+
+        function setTheme(name, skipSave) {
+            const allowed = ['default', 'mono', 'sakura', 'cyber', 'forest'];
+            if (!allowed.includes(name)) name = 'default';
+            document.documentElement.setAttribute('data-theme', name);
+            const sel = document.getElementById('themeSelect');
+            if (sel) sel.value = name;
+            if (!skipSave) localStorage.setItem('yimu_theme', name);
+        }
+
+        function loadFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const data = JSON.parse(raw);
+                    members = data.members || JSON.parse(JSON.stringify(INITIAL_MEMBERS));
+                    monthData = data.monthData || {};
+                    lifetime = data.lifetime || {};
+                    payoutStats = data.payoutStats || {};
+                    payoutLogs = data.payoutLogs || [];
+                    payoutHistory = data.payoutHistory || [];
+                    currentMonth = data.currentMonth || '';
+                    firstMonth = data.firstMonth || '';
+                } else {
+                    members = JSON.parse(JSON.stringify(INITIAL_MEMBERS));
+                }
+
+                // 如果沒有任何月份，建立第一個月（當前月份），並套用底數 20
+                if (!currentMonth || Object.keys(monthData).length === 0) {
+                    const now = new Date();
+                    const ym = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+                    currentMonth = ym;
+                    firstMonth = ym;
+                    initMonthData(ym, true); // true = 套用初始底數 20
+                }
+                // 確保每位成員都有 lifetime 記錄
+                ensureLifetime();
+
+                const savedLogs = localStorage.getItem(LOG_STORAGE_KEY);
+                if (savedLogs) historyLogs = JSON.parse(savedLogs);
+            } catch (e) {
+                console.error(e);
+                members = JSON.parse(JSON.stringify(INITIAL_MEMBERS));
+                const now = new Date();
+                const ym = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+                currentMonth = ym;
+                firstMonth = ym;
+                initMonthData(ym, true);
+                ensureLifetime();
+            }
+            buildMonthSelect();
+        }
+
+        function initMonthData(ym, isFirst) {
+            if (!monthData[ym]) monthData[ym] = {};
+            members.forEach(m => {
+                if (!monthData[ym][m.id]) {
+                    const baseQuest = (isFirst && !m.isPlaceholder) ? 20 : 0;
+                    monthData[ym][m.id] = {
+                        quest: baseQuest,
+                        war: 0
+                    };
+                    // 首月底數同時寫入 lifetime（只在 lifetime 尚未有值時）
+                    if (isFirst && !m.isPlaceholder) {
+                        if (!lifetime[m.id]) lifetime[m.id] = { quest: 0, war: 0 };
+                        if ((lifetime[m.id].quest || 0) < baseQuest) {
+                            lifetime[m.id].quest = baseQuest;
+                        }
+                    }
+                }
+            });
+        }
+
+        function ensureLifetime() {
+            // 若完全沒有 lifetime（舊版資料升級），用所有月份加總做初始值
+            const hasAny = Object.keys(lifetime).length > 0;
+            if (!hasAny && Object.keys(monthData).length > 0) {
+                members.forEach(m => {
+                    let q = 0, w = 0;
+                    Object.values(monthData).forEach(md => {
+                        if (md[m.id]) {
+                            q += md[m.id].quest || 0;
+                            w += md[m.id].war || 0;
+                        }
+                    });
+                    lifetime[m.id] = { quest: q, war: w };
+                });
+            } else {
+                members.forEach(m => {
+                    if (!lifetime[m.id]) {
+                        lifetime[m.id] = { quest: 0, war: 0 };
+                    }
+                });
+            }
+        }
+
+        function getLifetime(id) {
+            if (!lifetime[id]) lifetime[id] = { quest: 0, war: 0 };
+            return lifetime[id];
+        }
+
+        function getPayoutStat(id) {
+            if (!payoutStats[id]) {
+                payoutStats[id] = { questTurns: 0, warTurns: 0, lastPayoutAt: null };
+            }
+            return payoutStats[id];
+        }
+
+        function formatPayoutTime(iso) {
+            if (!iso) return null;
+            const d = new Date(iso);
+            if (isNaN(d.getTime())) return null;
+            const pad = n => String(n).padStart(2, '0');
+            return `${pad(d.getMonth()+1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        }
+
+        /** 派獎扣數：扣指定轉數或全部達標轉；永久總累積唔變
+         *  mode: 'single' | 'batch'
+         *  opts: null=全部達標轉 | { questTurns: n, warTurns: n }
+         */
+        function applyPayoutDeduction(memberIds, mode, opts) {
+            mode = mode || 'single';
+            const results = [];
+            const now = new Date();
+            const nowIso = now.toISOString();
+            const pad = n => String(n).padStart(2, '0');
+            const fullTime = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+            const modeLabel = mode === 'batch' ? '批量結算' : '單人扣數';
+
+            memberIds.forEach(id => {
+                const m = members.find(x => x.id === id);
+                if (!m) return;
+                const data = getMemberMonthData(id);
+                const maxQ = Math.floor((data.quest || 0) / 40);
+                const maxW = Math.floor((data.war || 0) / 5);
+
+                let qTurns, wTurns;
+                if (opts && typeof opts === 'object') {
+                    qTurns = Math.min(Math.max(0, opts.questTurns || 0), maxQ);
+                    wTurns = Math.min(Math.max(0, opts.warTurns || 0), maxW);
+                } else {
+                    qTurns = maxQ;
+                    wTurns = maxW;
+                }
+                if (qTurns === 0 && wTurns === 0) return;
+
+                const points = qTurns * 150 + wTurns * 150;
+                data.quest = (data.quest || 0) - qTurns * 40;
+                data.war = (data.war || 0) - wTurns * 5;
+                if (data.quest < 0) data.quest = 0;
+                if (data.war < 0) data.war = 0;
+
+                const ps = getPayoutStat(id);
+                ps.questTurns = (ps.questTurns || 0) + qTurns;
+                ps.warTurns = (ps.warTurns || 0) + wTurns;
+                ps.lastPayoutAt = nowIso;
+
+                const items = [];
+                if (qTurns) items.push(`團任 ${qTurns} 轉 (-${qTurns * 40}次)`);
+                if (wTurns) items.push(`團戰 ${wTurns} 轉 (-${wTurns * 5}次)`);
+
+                payoutHistory.unshift({
+                    id: Date.now() + Math.random().toString(36).slice(2, 6),
+                    time: fullTime,
+                    iso: nowIso,
+                    memberId: id,
+                    memberName: m.name,
+                    items: items.join(' / '),
+                    qTurns,
+                    wTurns,
+                    points,
+                    mode: modeLabel
+                });
+
+                results.push({
+                    id, name: m.name, qTurns, wTurns, points,
+                    remainQ: data.quest, remainW: data.war
+                });
+            });
+
+            if (results.length > 0) {
+                const timeStr = formatPayoutTime(nowIso);
+                const names = results.map(r => {
+                    const parts = [];
+                    if (r.qTurns) parts.push(`任${r.qTurns}轉`);
+                    if (r.wTurns) parts.push(`戰${r.wTurns}轉`);
+                    return `${r.name}(${parts.join('+')}=${r.points}點)`;
+                }).join('、');
+                const detail = names;
+                addLog(`派獎扣數 (${results.length}人·${modeLabel})`, detail + `｜合計${results.reduce((s,r)=>s+r.points,0)}點`);
+                payoutLogs.unshift({
+                    id: Date.now(),
+                    time: timeStr,
+                    title: `派獎扣數 (${results.length}人)`,
+                    detail: names,
+                    totalPoints: results.reduce((s, r) => s + r.points, 0)
+                });
+                // 派獎紀錄側欄唔再設 50 上限
+            }
+            return results;
+        }
+
+        function saveToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    members,
+                    monthData,
+                    lifetime,
+                    payoutStats,
+                    payoutLogs,
+                    payoutHistory,
+                    currentMonth,
+                    firstMonth
+                }));
+                localStorage.setItem(LOG_STORAGE_KEY, JSON.stringify(historyLogs));
+            } catch (e) {
+                showToast('儲存失敗，請匯出 JSON 備份', 'error');
+            }
+        }
+
+        function pushUndoState() {
+            undoStack.push(JSON.stringify({ members, monthData, lifetime, payoutStats, payoutLogs, payoutHistory, currentMonth }));
+            if (undoStack.length > 15) undoStack.shift();
+            document.getElementById('undoBtn').disabled = undoStack.length === 0;
+        }
+
+        function undoLastAction() {
+            if (undoStack.length === 0) return;
+            const prev = JSON.parse(undoStack.pop());
+            members = prev.members;
+            monthData = prev.monthData;
+            lifetime = prev.lifetime || lifetime;
+            payoutStats = prev.payoutStats || payoutStats;
+            payoutLogs = prev.payoutLogs || payoutLogs;
+            payoutHistory = prev.payoutHistory || payoutHistory;
+            currentMonth = prev.currentMonth;
+            document.getElementById('undoBtn').disabled = undoStack.length === 0;
+            addLog('撤銷操作', '已還原至上一步狀態');
+            saveToStorage();
+            buildMonthSelect();
+            renderAll();
+            showToast('已撤銷上一步操作', 'info');
+        }
+
+        // =========================================================================
+        // 3. 月份管理
+        // =========================================================================
+        function buildMonthSelect() {
+            const sel = document.getElementById('monthSelect');
+            sel.innerHTML = '';
+            const months = Object.keys(monthData).sort().reverse();
+            if (months.length === 0) {
+                const now = new Date();
+                const ym = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+                months.push(ym);
+            }
+            months.forEach(m => {
+                const opt = document.createElement('option');
+                opt.value = m;
+                opt.textContent = m + (m === firstMonth ? '（首月·底數20）' : '');
+                if (m === currentMonth) opt.selected = true;
+                sel.appendChild(opt);
+            });
+        }
+
+        function switchMonth(ym) {
+            currentMonth = ym;
+            if (!monthData[ym]) {
+                // 新月份，從 0 開始
+                initMonthData(ym, false);
+            }
+            saveToStorage();
+            renderAll();
+        }
+
+        function createNewMonth() {
+            // 找最新月份 +1
+            const months = Object.keys(monthData).sort();
+            let nextYm;
+            if (months.length === 0) {
+                const now = new Date();
+                nextYm = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+            } else {
+                const last = months[months.length - 1];
+                const [y, m] = last.split('-').map(Number);
+                const d = new Date(y, m, 1); // 下個月
+                nextYm = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+            }
+
+            if (monthData[nextYm]) {
+                showToast(`${nextYm} 已經存在`, 'info');
+                currentMonth = nextYm;
+            } else {
+                initMonthData(nextYm, false); // 新月份從 0 開始
+                currentMonth = nextYm;
+                addLog('新增月份', `已建立 ${nextYm}，所有次數由 0 開始`);
+                showToast(`已新增月份 ${nextYm}（由 0 開始）`, 'success');
+            }
+            saveToStorage();
+            buildMonthSelect();
+            renderAll();
+        }
+
+        // =========================================================================
+        // 4. 點數計算
+        // =========================================================================
+        function getMemberMonthData(id) {
+            if (!monthData[currentMonth]) initMonthData(currentMonth, currentMonth === firstMonth);
+            if (!monthData[currentMonth][id]) {
+                monthData[currentMonth][id] = { quest: 0, war: 0 };
+            }
+            return monthData[currentMonth][id];
+        }
+
+        function calculateMemberPoints(member) {
+            const data = getMemberMonthData(member.id);
+            const questPoints = Math.floor((data.quest || 0) / 40) * 150;
+            const warPoints = Math.floor((data.war || 0) / 5) * 150;
+            return {
+                quest: data.quest || 0,
+                war: data.war || 0,
+                questPoints,
+                warPoints,
+                total: questPoints + warPoints
+            };
+        }
+
+        // =========================================================================
+        // 5. 畫面渲染
+        // =========================================================================
+        function renderAll() {
+            renderStats();
+            renderTable();
+            renderLogs();
+        }
+
+        function renderStats() {
+            const activeMembersCount = members.filter(m => !m.name.startsWith('新成員預留')).length;
+            let grandTotal = 0, questTotal = 0, warTotal = 0;
+
+            members.forEach(m => {
+                const pts = calculateMemberPoints(m);
+                grandTotal += pts.total;
+                questTotal += pts.questPoints;
+                warTotal += pts.warPoints;
+            });
+
+            document.getElementById('statTotalMembers').textContent = activeMembersCount;
+            document.getElementById('statGrandTotal').textContent = grandTotal.toLocaleString();
+            document.getElementById('statQuestTotal').textContent = questTotal.toLocaleString();
+            document.getElementById('statWarTotal').textContent = warTotal.toLocaleString();
+        }
+
+        function getRankBadgeColor(rank) {
+            switch (rank) {
+                case '專業背鍋俠': return 'bg-purple-500/15 text-purple-300 border-purple-500/30';
+                case '兼職打雜仔': return 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+                case '元老級潛水員': return 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30';
+                case '主力打工仔': return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+                case '佛系摸魚員': return 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30';
+                case '剛入坑萌新': return 'bg-pink-500/15 text-pink-300 border-pink-500/30';
+                case '實習公會員': return 'bg-orange-500/15 text-orange-300 border-orange-500/30';
+                default: return 'bg-slate-800 text-slate-400 border-slate-700 border-dashed';
+            }
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('memberTableBody');
+            const searchQuery = document.getElementById('searchInput').value.trim().toLowerCase();
+            const rankFilter = document.getElementById('rankFilter').value;
+            const sortOrder = document.getElementById('sortOrder').value;
+
+            let filtered = members.filter(m => {
+                const matchName = m.name.toLowerCase().includes(searchQuery);
+                const matchRank = rankFilter === 'ALL' || m.rank === rankFilter;
+                return matchName && matchRank;
+            });
+
+            if (sortOrder === 'POINTS_DESC') {
+                filtered.sort((a, b) => calculateMemberPoints(b).total - calculateMemberPoints(a).total);
+            } else if (sortOrder === 'QUEST_DESC') {
+                filtered.sort((a, b) => calculateMemberPoints(b).quest - calculateMemberPoints(a).quest);
+            } else if (sortOrder === 'WAR_DESC') {
+                filtered.sort((a, b) => calculateMemberPoints(b).war - calculateMemberPoints(a).war);
+            }
+
+            tbody.innerHTML = filtered.map((m, idx) => {
+                const pts = calculateMemberPoints(m);
+                const life = getLifetime(m.id);
+                const ps = getPayoutStat(m.id);
+                const isSlot = m.name.startsWith('新成員預留');
+                const questRemainder = pts.quest % 40;
+                const warRemainder = pts.war % 5;
+                const canPayout = pts.quest >= 40 || pts.war >= 5;
+                const lastPayStr = formatPayoutTime(ps.lastPayoutAt);
+
+                const rankSelectOptions = RANK_OPTIONS.map(r =>
+                    `<option value="${r}" ${m.rank === r ? 'selected' : ''}>${r}</option>`
+                ).join('');
+
+                return `
+                <tr class="hover:bg-slate-800/40 transition-colors ${isSlot ? 'bg-slate-900/30 opacity-80' : ''}">
+                    <td class="py-3 px-4 text-center text-xs font-mono text-slate-500">${idx + 1}</td>
+                    
+                    <td class="py-3 px-4">
+                        <div class="flex items-center gap-2">
+                            <input type="text" value="${escapeHtml(m.name)}" 
+                                onchange="updateMemberField('${m.id}', 'name', this.value)"
+                                class="bg-transparent hover:bg-slate-800/80 focus:bg-slate-950 border border-transparent focus:border-amber-500 rounded-lg px-2 py-1 text-sm font-medium ${isSlot ? 'text-slate-400 italic' : 'text-white'} w-full focus:outline-none transition"
+                                title="點擊可直接修改成員暱稱">
+                        </div>
+                    </td>
+
+                    <td class="py-3 px-4">
+                        <select onchange="updateMemberField('${m.id}', 'rank', this.value)" 
+                            class="text-xs font-medium px-2.5 py-1 rounded-lg border cursor-pointer focus:outline-none ${getRankBadgeColor(m.rank)}">
+                            ${rankSelectOptions}
+                        </select>
+                    </td>
+
+                    <td class="py-3 px-4">
+                        <div class="flex flex-col items-center">
+                            <div class="flex items-center gap-1.5">
+                                <button onclick="adjustCount('${m.id}', 'quest', -1)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">-</button>
+                                <input type="number" min="0" value="${pts.quest}" 
+                                    onchange="setCount('${m.id}', 'quest', this.value)"
+                                    class="w-14 text-center bg-slate-950 border border-slate-700 rounded-lg py-1 text-sm font-semibold text-emerald-300 focus:border-emerald-500 focus:outline-none">
+                                <button onclick="adjustCount('${m.id}', 'quest', 1)" class="w-7 h-7 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-300 border border-emerald-500/30 flex items-center justify-center transition">+</button>
+                            </div>
+                            <span class="text-[10px] text-slate-500 mt-1">
+                                ${pts.questPoints > 0 ? `<span class="text-emerald-400 font-medium">+${pts.questPoints}點</span>` : ''} 
+                                (差 ${40 - questRemainder} 次達下一轉)
+                            </span>
+                        </div>
+                    </td>
+
+                    <td class="py-3 px-4">
+                        <div class="flex flex-col items-center">
+                            <div class="flex items-center gap-1.5">
+                                <button onclick="adjustCount('${m.id}', 'war', -1)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">-</button>
+                                <input type="number" min="0" value="${pts.war}" 
+                                    onchange="setCount('${m.id}', 'war', this.value)"
+                                    class="w-14 text-center bg-slate-950 border border-slate-700 rounded-lg py-1 text-sm font-semibold text-sky-300 focus:border-sky-500 focus:outline-none">
+                                <button onclick="adjustCount('${m.id}', 'war', 1)" class="w-7 h-7 rounded-lg bg-sky-600/20 hover:bg-sky-600/40 text-sky-300 border border-sky-500/30 flex items-center justify-center transition">+</button>
+                            </div>
+                            <span class="text-[10px] text-slate-500 mt-1">
+                                ${pts.warPoints > 0 ? `<span class="text-sky-400 font-medium">+${pts.warPoints}點</span>` : ''} 
+                                (差 ${5 - warRemainder} 次達下一轉)
+                            </span>
+                        </div>
+                    </td>
+
+                    <td class="py-3 px-4 text-center">
+                        <div class="text-sm font-medium text-slate-300">
+                            <span class="text-emerald-400/90">${life.quest || 0}</span>
+                            <span class="text-slate-600 mx-0.5">/</span>
+                            <span class="text-sky-400/90">${life.war || 0}</span>
+                        </div>
+                        <div class="text-[10px] text-slate-500 mt-0.5">終身累計</div>
+                        <div class="text-[10px] text-amber-500/80 mt-0.5">已派：任 ${ps.questTurns || 0} 轉 / 戰 ${ps.warTurns || 0} 轉</div>
+                    </td>
+
+                    <td class="py-3 px-4 text-right">
+                        <div class="font-bold text-base ${pts.total > 0 ? 'text-amber-400' : 'text-slate-500'}">
+                            ${pts.total} <span class="text-xs font-normal">點</span>
+                        </div>
+                        ${pts.total > 0 ? `
+                        <div class="text-[10px] text-slate-400">
+                            任${pts.questPoints} + 戰${pts.warPoints}
+                        </div>` : ''}
+                        ${canPayout ? `
+                        <div class="mt-1 flex flex-wrap gap-1 justify-end">
+                            <button onclick="doSinglePayout('${m.id}', 'all')" class="px-1.5 py-0.5 rounded-md bg-amber-600/20 hover:bg-amber-600/40 text-amber-300 border border-amber-500/30 text-[10px] font-medium transition" title="扣晒所有達標轉">全扣</button>
+                            ${pts.quest >= 40 ? `<button onclick="doSinglePayout('${m.id}', 'q1')" class="px-1.5 py-0.5 rounded-md bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-300 border border-emerald-500/30 text-[10px] font-medium transition" title="只扣團任1轉">任-1轉</button>` : ''}
+                            ${pts.war >= 5 ? `<button onclick="doSinglePayout('${m.id}', 'w1')" class="px-1.5 py-0.5 rounded-md bg-sky-600/20 hover:bg-sky-600/40 text-sky-300 border border-sky-500/30 text-[10px] font-medium transition" title="只扣團戰1轉">戰-1轉</button>` : ''}
+                        </div>` : ''}
+                        <div class="text-[10px] text-slate-500 mt-1">
+                            ${lastPayStr
+                                ? `<button onclick="openPayoutHistoryModal('${m.id}')" class="hover:text-amber-400 underline decoration-dotted transition" title="查看此成員所有派獎記錄">最近派獎：${lastPayStr}</button>`
+                                : '尚未派獎'}
+                        </div>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        // =========================================================================
+        // 6. 成員資料修改
+        // =========================================================================
+        function updateMemberField(id, field, value) {
+            const member = members.find(m => m.id === id);
+            if (!member) return;
+            const trimmed = value.trim();
+            if (!trimmed) return;
+            pushUndoState();
+            const oldVal = member[field];
+            member[field] = trimmed;
+            if (field === 'name' && !trimmed.startsWith('新成員預留')) {
+                member.isPlaceholder = false;
+            }
+            addLog('修改資料', `${oldVal} ➔ ${trimmed}`);
+            saveToStorage();
+            renderAll();
+            showToast(`已更新：${trimmed}`, 'success');
+        }
+
+        function adjustCount(id, field, delta) {
+            const data = getMemberMonthData(id);
+            const oldVal = data[field] || 0;
+            const newVal = Math.max(0, oldVal + delta);
+            if (newVal === oldVal) return;
+            pushUndoState();
+            data[field] = newVal;
+            // 手動加減：永久總累積同步（方便改錯）；派獎扣數唔行呢度
+            const life = getLifetime(id);
+            life[field] = Math.max(0, (life[field] || 0) + (newVal - oldVal));
+            const m = members.find(x => x.id === id);
+            const label = field === 'quest' ? '團任' : '團戰';
+            const sign = (newVal - oldVal) > 0 ? '+' : '';
+            addLog(`${label} ${sign}${newVal - oldVal}`, `${m ? m.name : id}：${oldVal} → ${newVal}（本月）｜永久 ${(life[field]||0)}`);
+            saveToStorage();
+            renderAll();
+        }
+
+        function setCount(id, field, rawVal) {
+            const data = getMemberMonthData(id);
+            const oldVal = data[field] || 0;
+            const parsed = Math.max(0, parseInt(rawVal, 10) || 0);
+            if (parsed === oldVal) return;
+            pushUndoState();
+            data[field] = parsed;
+            const life = getLifetime(id);
+            life[field] = Math.max(0, (life[field] || 0) + (parsed - oldVal));
+            const m = members.find(x => x.id === id);
+            const label = field === 'quest' ? '團任' : '團戰';
+            addLog(`手動設定${label}`, `${m ? m.name : id}：${oldVal} → ${parsed}（本月）｜永久 ${(life[field]||0)}`);
+            saveToStorage();
+            renderAll();
+        }
+
+        // =========================================================================
+        // 7. OCR + 模糊比對（支援多張圖片，重複名字只算一次）
+        // =========================================================================
+        function handlePasteImage(event) {
+            const items = (event.clipboardData || event.originalEvent.clipboardData).items;
+            const imageFiles = [];
+            for (let item of items) {
+                if (item.type.indexOf('image') !== -1) {
+                    imageFiles.push(item.getAsFile());
+                }
+            }
+            if (imageFiles.length > 0) {
+                processMultipleImages(imageFiles);
+            }
+        }
+
+        function handleImageUpload(event) {
+            const files = Array.from(event.target.files || []);
+            if (files.length > 0) {
+                processMultipleImages(files);
+            }
+            event.target.value = '';
+        }
+
+        async function processMultipleImages(imageFiles) {
+            if (!imageFiles || imageFiles.length === 0) return;
+
+            const statusBox = document.getElementById('ocrStatusBox');
+            const statusText = document.getElementById('ocrStatusText');
+            const progressPct = document.getElementById('ocrProgressPct');
+            const progressBar = document.getElementById('ocrProgressBar');
+
+            statusBox.classList.remove('hidden');
+            const total = imageFiles.length;
+            let allText = [];
+
+            try {
+                for (let i = 0; i < total; i++) {
+                    const file = imageFiles[i];
+                    statusText.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> 正在辨識第 ${i + 1}/${total} 張圖片...`;
+                    progressPct.textContent = `${Math.round((i / total) * 100)}%`;
+                    progressBar.style.width = `${Math.round((i / total) * 100)}%`;
+
+                    const worker = await Tesseract.createWorker(['chi_tra', 'eng'], 1, {
+                        logger: m => {
+                            if (m.status === 'recognizing text') {
+                                const filePct = Math.round(m.progress * 100);
+                                const overall = Math.round(((i + m.progress) / total) * 100);
+                                progressPct.textContent = `${overall}%`;
+                                progressBar.style.width = `${overall}%`;
+                                statusText.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> 第 ${i + 1}/${total} 張辨識中 (${filePct}%)...`;
+                            }
+                        }
+                    });
+
+                    const { data: { text } } = await worker.recognize(file);
+                    await worker.terminate();
+                    if (text && text.trim()) {
+                        allText.push(text.trim());
+                    }
+                }
+
+                statusBox.classList.add('hidden');
+                // 合併所有文字，用換行分隔
+                const combined = allText.join('\n');
+                document.getElementById('quickNameInput').value = combined;
+                runFuzzyMatch(); // 裡面用 Set，重複名字只會算一次
+                showToast(`已完成 ${total} 張圖片辨識，重複名字已自動合併為 1 次`, 'success');
+            } catch (err) {
+                console.error(err);
+                statusBox.classList.add('hidden');
+                showToast('圖片辨識失敗，請改用文字貼上', 'error');
+            }
+        }
+
+        function normalizeStr(str) {
+            return str.toLowerCase()
+                .replace(/[\s\u3000\-\_\.\,\:\;\|\[\]\(\)\{\}]/g, '')
+                .replace(/0/g, 'o')
+                .replace(/[1l|]/g, 'i');
+        }
+
+        function levenshteinDistance(a, b) {
+            const matrix = Array.from({ length: b.length + 1 }, (_, i) => [i]);
+            for (let j = 0; j <= a.length; j++) matrix[0][j] = j;
+            for (let i = 1; i <= b.length; i++) {
+                for (let j = 1; j <= a.length; j++) {
+                    if (b.charAt(i - 1) === a.charAt(j - 1)) {
+                        matrix[i][j] = matrix[i - 1][j - 1];
+                    } else {
+                        matrix[i][j] = Math.min(
+                            matrix[i - 1][j - 1] + 1,
+                            matrix[i][j - 1] + 1,
+                            matrix[i - 1][j] + 1
+                        );
+                    }
+                }
+            }
+            return matrix[b.length][a.length];
+        }
+
+        function runFuzzyMatch() {
+            const rawText = document.getElementById('quickNameInput').value;
+            selectedMatchedIds.clear();
+
+            if (!rawText.trim()) {
+                renderMatchedTags();
+                return;
+            }
+
+            const normInput = normalizeStr(rawText);
+            const lines = rawText.split(/[\n\r\t,，、;；]+/).map(s => normalizeStr(s)).filter(Boolean);
+
+            members.forEach(m => {
+                if (m.name.startsWith('新成員預留')) return;
+                const normName = normalizeStr(m.name);
+                if (!normName) return;
+
+                if (normInput.includes(normName)) {
+                    selectedMatchedIds.add(m.id);
+                    return;
+                }
+
+                if (normName.length >= 3) {
+                    const maxAllowedDist = normName.length >= 6 ? 2 : 1;
+                    for (let line of lines) {
+                        if (Math.abs(line.length - normName.length) <= maxAllowedDist) {
+                            if (levenshteinDistance(line, normName) <= maxAllowedDist) {
+                                selectedMatchedIds.add(m.id);
+                                break;
+                            }
+                        }
+                    }
+                }
+            });
+
+            renderMatchedTags();
+        }
+
+        function renderMatchedTags() {
+            const container = document.getElementById('matchedTagsContainer');
+            const countSpan = document.getElementById('matchedCount');
+            countSpan.textContent = selectedMatchedIds.size;
+
+            const activeMembers = members.filter(m => !m.name.startsWith('新成員預留'));
+
+            if (document.getElementById('quickNameInput').value.trim() === '' && selectedMatchedIds.size === 0) {
+                container.innerHTML = '<span class="text-xs text-slate-600 italic py-6 w-full text-center">等待輸入文字或上傳圖片進行自動比對...</span>';
+                return;
+            }
+
+            const sortedMembers = [...activeMembers].sort((a, b) => {
+                const aSel = selectedMatchedIds.has(a.id) ? 1 : 0;
+                const bSel = selectedMatchedIds.has(b.id) ? 1 : 0;
+                return bSel - aSel;
+            });
+
+            container.innerHTML = sortedMembers.map(m => {
+                const isSelected = selectedMatchedIds.has(m.id);
+                return `
+                <button onclick="toggleMatchedMember('${m.id}')" 
+                    class="px-2.5 py-1 rounded-lg text-xs font-medium transition flex items-center gap-1 border ${
+                        isSelected 
+                        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50 shadow-sm' 
+                        : 'bg-slate-900/60 text-slate-500 border-slate-800 hover:text-slate-300 hover:border-slate-700'
+                    }">
+                    <i class="fa-solid ${isSelected ? 'fa-check text-emerald-400' : 'fa-plus text-[10px]'}"></i>
+                    ${escapeHtml(m.name)}
+                </button>`;
+            }).join('');
+        }
+
+        function toggleMatchedMember(id) {
+            if (selectedMatchedIds.has(id)) selectedMatchedIds.delete(id);
+            else selectedMatchedIds.add(id);
+            renderMatchedTags();
+        }
+
+        function clearQuickInput() {
+            document.getElementById('quickNameInput').value = '';
+            selectedMatchedIds.clear();
+            renderMatchedTags();
+        }
+
+        function applyBatchAction(type, delta) {
+            if (selectedMatchedIds.size === 0) {
+                showToast('請先輸入名單或選擇至少 1 位成員', 'error');
+                return;
+            }
+
+            pushUndoState();
+            const dateStr = document.getElementById('batchRecordDate').value || '今日';
+            const affectedNames = [];
+
+            members.forEach(m => {
+                if (selectedMatchedIds.has(m.id)) {
+                    affectedNames.push(m.name);
+                    const data = getMemberMonthData(m.id);
+                    const life = getLifetime(m.id);
+                    if (type === 'quest') {
+                        data.quest = Math.max(0, (data.quest || 0) + delta);
+                        life.quest = Math.max(0, (life.quest || 0) + delta);
+                    } else if (type === 'war') {
+                        data.war = Math.max(0, (data.war || 0) + delta);
+                        life.war = Math.max(0, (life.war || 0) + delta);
+                    }
+                }
+            });
+
+            const actionLabel = type === 'quest' ? `團任 ${delta > 0 ? '+' : ''}${delta}` : `團戰 ${delta > 0 ? '+' : ''}${delta}`;
+            addLog(`${dateStr} ${actionLabel} (${affectedNames.length}人)`, affectedNames.join('、'));
+            
+            saveToStorage();
+            renderAll();
+            showToast(`已成功為 ${affectedNames.length} 位團員登記「${actionLabel}」！`, 'success');
+        }
+
+        // =========================================================================
+        // 8. 日誌
+        // =========================================================================
+        function addLog(title, detail) {
+            const now = new Date();
+            const pad = n => String(n).padStart(2, '0');
+            const timeStr = `${pad(now.getMonth()+1)}/${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+            historyLogs.unshift({ id: Date.now(), time: timeStr, title, detail });
+            // 操作日誌不設上限，完整保留
+        }
+
+        function switchLogTab(tab) {
+            logTab = tab;
+            const opsBtn = document.getElementById('logTabOps');
+            const payBtn = document.getElementById('logTabPayout');
+            if (tab === 'ops') {
+                opsBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-medium transition bg-sky-600/30 text-sky-300 border border-sky-500/40';
+                payBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-medium transition bg-slate-800 text-slate-400 border border-slate-700';
+            } else {
+                payBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-medium transition bg-amber-600/30 text-amber-300 border border-amber-500/40';
+                opsBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-medium transition bg-slate-800 text-slate-400 border border-slate-700';
+            }
+            renderLogs();
+        }
+
+        function renderLogs() {
+            const container = document.getElementById('historyLogList');
+            const list = logTab === 'payout' ? payoutLogs : historyLogs;
+            const emptyMsg = logTab === 'payout' ? '暫無派獎紀錄' : '暫無操作日誌紀錄';
+            if (!list || list.length === 0) {
+                container.innerHTML = `<div class="text-xs text-slate-600 text-center py-8">${emptyMsg}</div>`;
+                return;
+            }
+            container.innerHTML = list.map(log => `
+                <div class="rounded-xl bg-slate-950/80 border border-slate-800/80 p-2.5 text-xs">
+                    <div class="flex items-center justify-between text-slate-300 font-semibold">
+                        <span>${escapeHtml(log.title)}</span>
+                        <span class="text-[10px] font-mono text-slate-500">${log.time || ''}</span>
+                    </div>
+                    <div class="text-slate-400 mt-1 line-clamp-2 leading-relaxed">${escapeHtml(log.detail || '')}</div>
+                    ${log.totalPoints ? `<div class="text-[10px] text-amber-400 mt-1">合計 ${log.totalPoints} 點</div>` : ''}
+                </div>
+            `).join('');
+        }
+
+        function clearHistoryLogs() {
+            if (logTab === 'payout') {
+                payoutLogs = [];
+                showToast('已清除派獎紀錄', 'info');
+            } else {
+                historyLogs = [];
+                showToast('已清除操作日誌', 'info');
+            }
+            saveToStorage();
+            renderLogs();
+        }
+
+        function doSinglePayout(id, preset) {
+            const m = members.find(x => x.id === id);
+            if (!m) return;
+            const data = getMemberMonthData(id);
+            const maxQ = Math.floor((data.quest || 0) / 40);
+            const maxW = Math.floor((data.war || 0) / 5);
+            if (maxQ === 0 && maxW === 0) {
+                showToast('尚未達標，無需扣數', 'info');
+                return;
+            }
+
+            let opts = null;
+            if (preset === 'q1') {
+                opts = { questTurns: 1, warTurns: 0 };
+            } else if (preset === 'w1') {
+                opts = { questTurns: 0, warTurns: 1 };
+            } else if (preset === 'all') {
+                opts = null;
+            } else {
+                const input = prompt('「' + m.name + '」可派：任' + maxQ + '轉／戰' + maxW + '轉\na=全部 q=任1轉 w=戰1轉', 'a');
+                if (input === null) return;
+                const raw = input.trim().toLowerCase();
+                if (raw === 'q') opts = { questTurns: 1, warTurns: 0 };
+                else if (raw === 'w') opts = { questTurns: 0, warTurns: 1 };
+                else opts = null;
+            }
+
+            const q = opts ? opts.questTurns : maxQ;
+            const w = opts ? opts.warTurns : maxW;
+            const pts = q * 150 + w * 150;
+            if (!confirm('確認為「' + m.name + '」派獎？\n團任 ' + q + ' 轉 + 團戰 ' + w + ' 轉 = ' + pts + ' 點\n（永久總累積唔會減少）')) return;
+
+            pushUndoState();
+            const results = applyPayoutDeduction([id], 'single', opts);
+            if (results.length === 0) {
+                showToast('沒有可扣的轉數', 'info');
+            } else {
+                const r = results[0];
+                showToast('已為 ' + r.name + ' 派獎 ' + r.points + ' 點（任' + r.qTurns + '／戰' + r.wTurns + '）', 'success');
+            }
+            saveToStorage();
+            renderAll();
+        }
+
+        function doBatchPayout() {
+            const earners = members.filter(m => {
+                const d = getMemberMonthData(m.id);
+                return Math.floor((d.quest||0)/40) > 0 || Math.floor((d.war||0)/5) > 0;
+            });
+            if (earners.length === 0) {
+                showToast('目前沒有可派獎的成員', 'info');
+                return;
+            }
+
+            const input = prompt(
+                `共 ${earners.length} 位達標成員\n\n請輸入：\n  a = 全部扣曬所有達標轉\n  q = 每人只扣團任 1 轉\n  w = 每人只扣團戰 1 轉`,
+                'a'
+            );
+            if (input === null) return;
+            const raw = input.trim().toLowerCase();
+            let opts = null;
+            if (raw === 'q') opts = { questTurns: 1, warTurns: 0 };
+            else if (raw === 'w') opts = { questTurns: 0, warTurns: 1 };
+            else if (raw === 'a' || raw === 'all' || raw === '全部') opts = null;
+            else {
+                showToast('請輸入 a / q / w', 'error');
+                return;
+            }
+
+            pushUndoState();
+            const results = applyPayoutDeduction(earners.map(m => m.id), 'batch', opts);
+            saveToStorage();
+            renderAll();
+            openDiscordModal('payout');
+            showToast(`已為 ${results.length} 人派獎並扣數`, 'success');
+        }
+
+        function openDiscordModal(mode) {
+            mode = mode || 'payout';
+            const lines = [];
+            const titleEl = document.getElementById('discordModalTitle');
+
+            if (mode === 'progress') {
+                // ===== 進度名單：顯示所有人現時記錄 =====
+                titleEl.innerHTML = '<i class="fa-solid fa-list-check text-emerald-400"></i> 【倚木春筵】成員進度名單';
+                lines.push(`**【🌸 倚木春筵｜${currentMonth} 成員進度名單 🌸】**`);
+                lines.push(`----------------------------------------`);
+                lines.push(`成員｜本月團任｜本月團戰｜永久團任｜永久團戰`);
+                lines.push(`----------------------------------------`);
+
+                const rows = members
+                    .filter(m => !m.name.startsWith('新成員預留'))
+                    .map(m => {
+                        const pts = calculateMemberPoints(m);
+                        const life = getLifetime(m.id);
+                        return { m, pts, life };
+                    })
+                    .sort((a, b) => (b.life.quest || 0) - (a.life.quest || 0) || (b.life.war || 0) - (a.life.war || 0));
+
+                rows.forEach((item, i) => {
+                    const { m, pts, life } = item;
+                    lines.push(`${i + 1}. **${m.name}**｜任${pts.quest}｜戰${pts.war}｜總任${life.quest || 0}｜總戰${life.war || 0}`);
+                });
+
+                lines.push(`----------------------------------------`);
+                lines.push(`共 ${rows.length} 位現役成員`);
+                lines.push(`（永久總累積唔會因月尾清算而清零）`);
+            } else {
+                // ===== 派獎清單：只顯示有點數的人 =====
+                titleEl.innerHTML = '<i class="fa-brands fa-discord text-indigo-400"></i> 【倚木春筵】月尾派獎結算清單';
+                let grandTotal = 0;
+                lines.push(`**【🌸 倚木春筵｜${currentMonth} 月尾派獎結算清單 🌸】**`);
+                lines.push(`----------------------------------------`);
+
+                const earners = members
+                    .map(m => ({ m, pts: calculateMemberPoints(m) }))
+                    .filter(x => x.pts.total > 0)
+                    .sort((a, b) => b.pts.total - a.pts.total);
+
+                if (earners.length === 0) {
+                    lines.push(`目前暫無達到派獎門檻的成員。`);
+                } else {
+                    earners.forEach((item, i) => {
+                        const { m, pts } = item;
+                        grandTotal += pts.total;
+                        const details = [];
+                        if (pts.questPoints > 0) details.push(`團任${pts.quest}次=${pts.questPoints}點`);
+                        if (pts.warPoints > 0) details.push(`團戰${pts.war}次=${pts.warPoints}點`);
+                        lines.push(`${i + 1}. **${m.name}** ➔ **${pts.total} 點** (${details.join(' + ')})`);
+                    });
+                }
+
+                lines.push(`----------------------------------------`);
+                lines.push(`💰 **本月全團總計應發：${grandTotal.toLocaleString()} 點**（共 ${earners.length} 位團員獲獎）`);
+                lines.push(`規則：團任每滿40次=150點｜團戰每滿5次=150點`);
+            }
+
+            document.getElementById('discordOutputText').value = lines.join('\n');
+            const batchBtn = document.getElementById('batchPayoutBtn');
+            if (batchBtn) batchBtn.style.display = (mode === 'payout') ? '' : 'none';
+            document.getElementById('discordModal').classList.remove('hidden');
+        }
+
+        function closeDiscordModal() {
+            document.getElementById('discordModal').classList.add('hidden');
+        }
+
+        // 鎖定的派獎清單 Webhook
+        const PAYOUT_WEBHOOK = 'https://discord.com/api/webhooks/1576956602827804682/YPLEkJVL5FT5nQ5d9iTEyat54V2LIq0rdhd_VNJAtm_lKbhE7a4CC293U2MbSECO9sqw';
+        // 鎖定的備份 Webhook
+        const BACKUP_WEBHOOK = 'https://discord.com/api/webhooks/1578783644586352690/K353GL5FY8ySJubwZLtzVYTCjDKQ_cCs6RvfBZ17rdshpYNNusdYxTO2r8KbxoljioNb';
+
+        async function sendToDiscordWebhook() {
+            const content = document.getElementById('discordOutputText').value;
+            if (!content) {
+                showToast('沒有可發送的內容', 'error');
+                return;
+            }
+
+            try {
+                // Discord 單則訊息上限約 2000 字元，太長就分段
+                const chunks = [];
+                if (content.length <= 1900) {
+                    chunks.push(content);
+                } else {
+                    const lines = content.split('\n');
+                    let current = '';
+                    for (const line of lines) {
+                        if ((current + '\n' + line).length > 1900) {
+                            if (current) chunks.push(current);
+                            current = line;
+                        } else {
+                            current = current ? current + '\n' + line : line;
+                        }
+                    }
+                    if (current) chunks.push(current);
+                }
+
+                for (let i = 0; i < chunks.length; i++) {
+                    const body = {
+                        content: chunks[i],
+                        username: '倚木春筵・派獎機械人'
+                    };
+                    const res = await fetch(PAYOUT_WEBHOOK, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(body)
+                    });
+                    if (!res.ok) {
+                        const errText = await res.text();
+                        throw new Error(`HTTP ${res.status}: ${errText}`);
+                    }
+                    if (i < chunks.length - 1) {
+                        await new Promise(r => setTimeout(r, 600));
+                    }
+                }
+
+                showToast(`已成功透過機械人發送到 Discord（共 ${chunks.length} 則）`, 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('發送失敗：' + (err.message || '請檢查網絡'), 'error');
+            }
+        }
+
+        function copyDiscordText() {
+            const textarea = document.getElementById('discordOutputText');
+            textarea.select();
+            document.execCommand('copy');
+            showToast('已複製 Discord 派獎清單到剪貼簿！', 'success');
+        }
+
+        async function exportJSON() {
+            const now = new Date();
+            const pad = n => String(n).padStart(2, '0');
+            const timeStr = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+            const fileName = `倚木春筵_備份_${currentMonth}_${now.getFullYear()}${pad(now.getMonth()+1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}.json`;
+
+            const payload = {
+                version: 4,
+                exportedAt: now.toISOString(),
+                exportedAtLocal: timeStr,
+                members,
+                monthData,
+                lifetime,
+                payoutStats,
+                payoutLogs,
+                payoutHistory,
+                currentMonth,
+                firstMonth,
+                historyLogs
+            };
+            const jsonStr = JSON.stringify(payload, null, 2);
+            const blob = new Blob([jsonStr], { type: 'application/json' });
+
+            // 直接上傳到鎖定的備份 Webhook（附檔案）
+            try {
+                const form = new FormData();
+                form.append('payload_json', JSON.stringify({
+                    content: `📦 **倚木春筵 自動備份**\n📅 備份時間：${timeStr}\n📁 檔案：\`${fileName}\`\n🗓️ 目前月份：${currentMonth}`,
+                    username: '倚木春筵・備份機械人'
+                }));
+                form.append('files[0]', blob, fileName);
+
+                const res = await fetch(BACKUP_WEBHOOK, {
+                    method: 'POST',
+                    body: form
+                });
+                if (!res.ok) {
+                    const errText = await res.text();
+                    throw new Error(`HTTP ${res.status}: ${errText}`);
+                }
+                showToast('備份已自動上傳到 Discord', 'success');
+            } catch (err) {
+                console.error(err);
+                // 失敗時仍提供本地下載作後備
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = fileName;
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast('上傳失敗，已改為本地下載：' + (err.message || ''), 'error');
+            }
+        }
+
+        function importJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (data.members && data.monthData) {
+                        pushUndoState();
+                        members = data.members;
+                        monthData = data.monthData;
+                        lifetime = data.lifetime || {};
+                        payoutStats = data.payoutStats || {};
+                        payoutLogs = data.payoutLogs || [];
+                        payoutHistory = data.payoutHistory || [];
+                        currentMonth = data.currentMonth || currentMonth;
+                        firstMonth = data.firstMonth || firstMonth;
+                        ensureLifetime();
+                        if (Array.isArray(data.historyLogs)) historyLogs = data.historyLogs;
+                        saveToStorage();
+                        buildMonthSelect();
+                        renderAll();
+                        showToast('成功還原備份資料！', 'success');
+                    } else {
+                        showToast('備份檔案格式不正確（需要 v2 每月格式）', 'error');
+                    }
+                } catch (err) {
+                    showToast('讀取 JSON 檔案失敗', 'error');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function exportCSV() {
+            const headers = ['編號', '成員暱稱', '階級', '本月團任次數', '團任點數', '本月團戰次數', '團戰點數', '永久團任總累積', '永久團戰總累積', '已派任轉', '已派戰轉', '最近派獎', '本月應得總點數'];
+            const rows = members.map((m, idx) => {
+                const pts = calculateMemberPoints(m);
+                const life = getLifetime(m.id);
+                const ps = getPayoutStat(m.id);
+                return [
+                    idx + 1,
+                    `"${m.name.replace(/"/g, '""')}"`,
+                    `"${m.rank}"`,
+                    pts.quest,
+                    pts.questPoints,
+                    pts.war,
+                    pts.warPoints,
+                    life.quest || 0,
+                    life.war || 0,
+                    ps.questTurns || 0,
+                    ps.warTurns || 0,
+                    formatPayoutTime(ps.lastPayoutAt) || '',
+                    pts.total
+                ].join(',');
+            });
+
+            const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `倚木春筵_${currentMonth}_結算表.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('已匯出 Excel CSV 表格', 'success');
+        }
+
+        // =========================================================================
+        // 10. 重置本月
+        // =========================================================================
+        function confirmResetCurrentMonth() {
+            document.getElementById('resetConfirmModal').classList.remove('hidden');
+        }
+
+        function closeResetModal() {
+            document.getElementById('resetConfirmModal').classList.add('hidden');
+        }
+
+        function executeResetCurrentMonth() {
+            pushUndoState();
+            const isFirst = currentMonth === firstMonth;
+            members.forEach(m => {
+                monthData[currentMonth][m.id] = {
+                    quest: (isFirst && !m.isPlaceholder) ? 20 : 0,
+                    war: 0
+                };
+            });
+            addLog('重置本月', `已將 ${currentMonth} 重置為${isFirst ? '初始底數20' : '0'}（永久總累積不變）`);
+            saveToStorage();
+            renderAll();
+            closeResetModal();
+            showToast(`已重置 ${currentMonth}`, 'info');
+        }
+
+        // =========================================================================
+        // 11. 所有派獎記錄
+        // =========================================================================
+        function openPayoutHistoryModal(filterMemberId) {
+            const sel = document.getElementById('histMemberFilter');
+            const names = members.filter(m => !m.name.startsWith('新成員預留'));
+            sel.innerHTML = '<option value="ALL">全部成員</option>' +
+                names.map(m => `<option value="${m.id}">${escapeHtml(m.name)}</option>`).join('');
+            if (filterMemberId) {
+                sel.value = filterMemberId;
+            }
+            document.getElementById('histSearch').value = '';
+            renderPayoutHistory();
+            document.getElementById('payoutHistoryModal').classList.remove('hidden');
+        }
+
+        function closePayoutHistoryModal() {
+            document.getElementById('payoutHistoryModal').classList.add('hidden');
+        }
+
+        function renderPayoutHistory() {
+            const filterId = document.getElementById('histMemberFilter').value;
+            const search = (document.getElementById('histSearch').value || '').trim().toLowerCase();
+            let list = payoutHistory || [];
+            if (filterId && filterId !== 'ALL') {
+                list = list.filter(h => h.memberId === filterId);
+            }
+            if (search) {
+                list = list.filter(h => (h.memberName || '').toLowerCase().includes(search));
+            }
+
+            const totalPts = list.reduce((s, h) => s + (h.points || 0), 0);
+            document.getElementById('histCount').textContent = list.length;
+            document.getElementById('histTotalPts').textContent = totalPts.toLocaleString();
+
+            const box = document.getElementById('payoutHistoryList');
+            if (list.length === 0) {
+                box.innerHTML = '<div class="text-sm text-slate-500 text-center py-12">暫無派獎記錄</div>';
+                return;
+            }
+            box.innerHTML = list.map(h => `
+                <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3 text-xs">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="font-semibold text-slate-200">${escapeHtml(h.memberName || '')}</span>
+                        <span class="font-mono text-slate-500">${escapeHtml(h.time || '')}</span>
+                    </div>
+                    <div class="text-slate-300 mt-1.5">${escapeHtml(h.items || '')}</div>
+                    <div class="flex flex-wrap gap-3 mt-1.5 text-[11px]">
+                        <span class="text-amber-400 font-medium">${h.points || 0} 點</span>
+                        <span class="text-slate-500">${escapeHtml(h.mode || '')}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function exportPayoutHistoryCSV() {
+            const filterId = document.getElementById('histMemberFilter').value;
+            const search = (document.getElementById('histSearch').value || '').trim().toLowerCase();
+            let list = payoutHistory || [];
+            if (filterId && filterId !== 'ALL') list = list.filter(h => h.memberId === filterId);
+            if (search) list = list.filter(h => (h.memberName || '').toLowerCase().includes(search));
+
+            const headers = ['時間', '成員', '項目', '團任轉', '團戰轉', '點數', '操作方式'];
+            const rows = list.map(h => [
+                `"${(h.time || '').replace(/"/g, '""')}"`,
+                `"${(h.memberName || '').replace(/"/g, '""')}"`,
+                `"${(h.items || '').replace(/"/g, '""')}"`,
+                h.qTurns || 0,
+                h.wTurns || 0,
+                h.points || 0,
+                `"${(h.mode || '').replace(/"/g, '""')}"`
+            ].join(','));
+            const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `倚木春筵_派獎記錄_${new Date().toISOString().slice(0,10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('已匯出派獎記錄 CSV', 'success');
+        }
+
+        // =========================================================================
+        // 12. Toast & 工具
+        // =========================================================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-900/95 border-emerald-500/50 text-emerald-100',
+                error: 'bg-rose-900/95 border-rose-500/50 text-rose-100',
+                info: 'bg-slate-800/95 border-slate-600 text-slate-100'
+            };
+            const icons = {
+                success: 'fa-circle-check text-emerald-400',
+                error: 'fa-circle-exclamation text-rose-400',
+                info: 'fa-circle-info text-sky-400'
+            };
+            toast.className = `px-4 py-3 rounded-xl border shadow-xl backdrop-blur-md text-xs sm:text-sm font-medium flex items-center gap-2.5 transition-all duration-300 transform translate-y-2 opacity-0 ${colors[type]}`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type]}"></i><span>${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+    </script>
+</body>
+</html>
